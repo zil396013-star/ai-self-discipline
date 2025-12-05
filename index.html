@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 10 分钟清晰卡 · MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 40px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .card {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            background-color: #ffffff;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #5c7cfa;
+        }
+
+        .optional {
+            color: #999;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .color-option.selected {
+            border-color: #5c7cfa;
+            transform: scale(1.05);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background-color: #5c7cfa;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #4c6ef5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(92, 124, 250, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-save {
+            background-color: #51cf66;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background-color: #40c057;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .output-item {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .output-item:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .output-label {
+            font-size: 13px;
+            color: #868e96;
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .output-content {
+            font-size: 16px;
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+
+        .emotion-tag {
+            display: inline-block;
+            padding: 6px 16px;
+            background-color: #e7f5ff;
+            color: #1971c2;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+            margin-top: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 20px 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面 1: 输入界面 -->
+        <div id="inputPage">
+            <h1>AI 10 分钟清晰卡 · MVP</h1>
+            <div class="card">
+                <div class="input-group">
+                    <label for="dailyEvent">今天发生的一件小事是？</label>
+                    <input type="text" id="dailyEvent" placeholder="例如：完成了一个小任务...">
+                </div>
+
+                <div class="input-group">
+                    <label for="undoneTask">今天最想做但没做的一件事 <span class="optional">(可选)</span></label>
+                    <input type="text" id="undoneTask" placeholder="例如：想去运动但没去...">
+                </div>
+
+                <div class="input-group">
+                    <label for="mood">今天的心情是？</label>
+                    <select id="mood">
+                        <option value="平静">平静</option>
+                        <option value="有点乱">有点乱</option>
+                        <option value="累但满足">累但满足</option>
+                        <option value="有动力">有动力</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="bgColor">选择卡片背景颜色</label>
+                    <div class="color-options" id="colorOptions">
+                        <div class="color-option" data-color="#f8f9fa" style="background-color: #f8f9fa;" title="浅灰"></div>
+                        <div class="color-option" data-color="#e7f5ff" style="background-color: #e7f5ff;" title="浅蓝"></div>
+                        <div class="color-option" data-color="#fff5f5" style="background-color: #fff5f5;" title="浅粉"></div>
+                        <div class="color-option" data-color="#f0fdf4" style="background-color: #f0fdf4;" title="浅绿"></div>
+                        <div class="color-option" data-color="#fffbeb" style="background-color: #fffbeb;" title="浅黄"></div>
+                        <div class="color-option" data-color="#faf5ff" style="background-color: #faf5ff;" title="浅紫"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateCard()">生成清晰卡</button>
+            </div>
+            <p class="footer-text">点击生成后，AI 将为您创建一张专属的清晰卡</p>
+        </div>
+
+        <!-- 页面 2: 输出页面 -->
+        <div id="outputPage" class="hidden">
+            <h1>今日清晰卡</h1>
+            <div class="card">
+                <div class="output-item">
+                    <div class="output-label">今日一句洞察</div>
+                    <div class="output-content" id="insight"></div>
+                </div>
+
+                <div class="output-item">
+                    <div class="output-label">明天最小可行动一步</div>
+                    <div class="output-content" id="action"></div>
+                </div>
+
+                <div class="output-item">
+                    <div class="output-label">今日情绪标签</div>
+                    <div class="output-content">
+                        <span class="emotion-tag" id="emotionTag"></span>
+                    </div>
+                </div>
+
+                <div class="output-item">
+                    <div class="output-label">温和一句话</div>
+                    <div class="output-content" id="encouragement"></div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="resetCard()">再来一张</button>
+                    <button class="btn btn-save" onclick="saveCard()">保存卡片</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 选中的背景颜色
+        let selectedColor = '#f8f9fa';
+
+        // 页面加载时初始化颜色选择器
+        document.addEventListener('DOMContentLoaded', function() {
+            const colorOptions = document.querySelectorAll('.color-option');
+
+            // 默认选中第一个颜色
+            colorOptions[0].classList.add('selected');
+
+            // 为每个颜色选项添加点击事件
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除所有选中状态
+                    colorOptions.forEach(opt => opt.classList.remove('selected'));
+                    // 添加当前选中状态
+                    this.classList.add('selected');
+                    // 保存选中的颜色
+                    selectedColor = this.getAttribute('data-color');
+                });
+            });
+        });
+
+        // 不同心情对应的 AI 生成内容模板
+        const cardTemplates = {
+            '平静': {
+                insights: [
+                    '你正处在一个难得的平稳状态，这本身就是一种力量。',
+                    '平静不是没有波澜，而是你学会了与自己相处。',
+                    '在平静中，你正在积蓄前行的能量。'
+                ],
+                actions: [
+                    '明天花 5 分钟写下今天让你感到平静的三个瞬间。',
+                    '尝试早起 10 分钟，享受属于自己的宁静时刻。',
+                    '选一本喜欢的书，读上 15 分钟。'
+                ],
+                encouragements: [
+                    '珍惜这份平静,它是你给自己最好的礼物。',
+                    '你的内心正在建立一个稳定的根基。',
+                    '这份从容，会成为你应对未来的底气。'
+                ]
+            },
+            '有点乱': {
+                insights: [
+                    '感到混乱,说明你正在面对真实的自己。',
+                    '这种"乱"是成长前的必经阶段，你正在突破。',
+                    '允许自己有点乱，完美不是目标，前进才是。'
+                ],
+                actions: [
+                    '列出让你感到混乱的 3 件事，从最小的那件开始解决。',
+                    '做 10 分钟深呼吸练习，让思绪沉淀下来。',
+                    '整理一个小空间（书桌或抽屉），外在的秩序会帮助内在平静。'
+                ],
+                encouragements: [
+                    '混乱是暂时的，你有能力一点点理清。',
+                    '不要责怪自己，每个人都有混乱的时刻。',
+                    '你已经在寻求改变，这本身就是进步。'
+                ]
+            },
+            '累但满足': {
+                insights: [
+                    '这种"累"是有价值的，因为你知道自己在为什么努力。',
+                    '满足感是你内心对自己的肯定，好好享受它。',
+                    '你正在用行动证明自己的价值。'
+                ],
+                actions: [
+                    '明天给自己安排一个小时的"什么都不做"时间。',
+                    '睡前泡个热水澡，好好犒劳辛苦了一天的自己。',
+                    '记录下今天让你感到满足的那些瞬间。'
+                ],
+                encouragements: [
+                    '你的付出正在结出果实，值得为自己骄傲。',
+                    '累是因为你在认真生活，这很了不起。',
+                    '记得在努力的同时，也温柔对待自己。'
+                ]
+            },
+            '有动力': {
+                insights: [
+                    '这股动力是你内在力量的展现，好好把握它。',
+                    '你已经找到了前进的方向，这很难得。',
+                    '动力不会永远存在，但你可以把它转化为行动。'
+                ],
+                actions: [
+                    '趁着这股劲头，明天完成一件拖延已久的小事。',
+                    '制定一个清晰的周计划，让动力转化为实际成果。',
+                    '分享你的目标给一位朋友，让动力变成承诺。'
+                ],
+                encouragements: [
+                    '相信这股动力，它会带你去想去的地方。',
+                    '你的状态很棒，继续保持这份热情。',
+                    '每一个有动力的今天，都是未来的铺垫。'
+                ]
+            }
+        };
+
+        function generateCard() {
+            const dailyEvent = document.getElementById('dailyEvent').value.trim();
+            const mood = document.getElementById('mood').value;
+
+            if (!dailyEvent) {
+                alert('请填写今天发生的一件小事');
+                return;
+            }
+
+            // 根据心情随机选择对应的内容
+            const template = cardTemplates[mood];
+            const insight = template.insights[Math.floor(Math.random() * template.insights.length)];
+            const action = template.actions[Math.floor(Math.random() * template.actions.length)];
+            const encouragement = template.encouragements[Math.floor(Math.random() * template.encouragements.length)];
+
+            // 填充输出内容
+            document.getElementById('insight').textContent = insight;
+            document.getElementById('action').textContent = action;
+            document.getElementById('emotionTag').textContent = mood;
+            document.getElementById('encouragement').textContent = encouragement;
+
+            // 应用选中的背景颜色到输出卡片
+            const outputCard = document.querySelector('#outputPage .card');
+            outputCard.style.backgroundColor = selectedColor;
+
+            // 切换页面
+            document.getElementById('inputPage').classList.add('hidden');
+            document.getElementById('outputPage').classList.remove('hidden');
+        }
+
+        function resetCard() {
+            // 返回输入页面
+            document.getElementById('outputPage').classList.add('hidden');
+            document.getElementById('inputPage').classList.remove('hidden');
+        }
+
+        function saveCard() {
+            const cardContent = {
+                insight: document.getElementById('insight').textContent,
+                action: document.getElementById('action').textContent,
+                emotion: document.getElementById('emotionTag').textContent,
+                encouragement: document.getElementById('encouragement').textContent,
+                date: new Date().toLocaleDateString('zh-CN')
+            };
+
+            // 创建文本内容
+            const content = `
+今日清晰卡 - ${cardContent.date}
+
+今日一句洞察：
+${cardContent.insight}
+
+明天最小可行动一步：
+${cardContent.action}
+
+今日情绪标签：
+${cardContent.emotion}
+
+温和一句话：
+${cardContent.encouragement}
+            `.trim();
+
+            // 创建下载
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `清晰卡_${cardContent.date}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('卡片已保存！');
+        }
+    </script>
+</body>
+</html>
